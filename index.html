@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CESCO 살균온 정수기 리디자인</title>
+    <style>
+        @font-face {
+            font-family: 'CESCO';
+            src: url('./Font/세스코폰트_2025ver.2.6/OTF/CESCO-Bold.otf') format('opentype');
+            font-weight: bold;
+        }
+        @font-face {
+            font-family: 'CESCO';
+            src: url('./Font/세스코폰트_2025ver.2.6/OTF/CESCO-Regular.otf') format('opentype');
+            font-weight: normal;
+        }
+
+        :root {
+            --cesco-navy: #003666;
+            --cesco-blue: #0088cc;
+            --cesco-green: #1f3d2a;
+            --bg-light: #f8f9fa;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'CESCO', 'Apple SD Gothic Neo', sans-serif;
+            color: #333;
+            overflow-x: hidden;
+            background: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        section {
+            padding: 100px 20px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* 1. Point 물방울 그래픽 (1.5배 확대 및 margin값 -50% 적용) */
+        .point-drop {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 82.5px;
+            height: 82.5px;
+            background: var(--cesco-blue);
+            color: #fff;
+            border-radius: 0 50% 50% 50%;
+            transform: rotate(45deg);
+            margin: 100px auto -10px; /* modified top margin to 100px */
+            box-shadow: inset 1px 1px 5px rgba(255,255,255,0.4), 2px 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 2;
+        }
+        .point-drop span {
+            transform: rotate(-45deg);
+            font-size: 19.5px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.1;
+            margin-right: -4px;
+            margin-bottom: -4px;
+        }
+
+        h2 {
+            font-size: 42px;
+            color: var(--cesco-navy);
+            margin-bottom: 15px;
+            word-break: keep-all;
+            position: relative;
+            z-index: 1;
+        }
+
+        p.desc {
+            font-size: 20px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 50px;
+            word-break: keep-all;
+        }
+
+        /* 04 Point - Compact */
+        .compact-visual {
+            position: relative;
+            margin-top: 40px;
+            overflow: hidden;
+            border-radius: 20px;
+            height: 600px;
+            background: #fdfdfd;
+        }
+        
+        .compact-product {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .compact-product img {
+            width: 100%;
+            margin-top: -15%;
+        }
+
+        /* 05 Point - Interior Selection */
+        .interior-selection {
+            background: var(--bg-light);
+        }
+
+        .swatch-display {
+            width: 300px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: url('./세스코 홈페이지_기존4_5.jpg') no-repeat;
+            background-size: 100%;
+            background-position: 0 46%; /* swatches location */
+        }
+
+        .selector-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0; /* changed from margin-bottom: 50px */
+        }
+        .tab-btn {
+            padding: 16px 45px;
+            font-size: 20px;
+            border: 1px solid #ddd;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #fff;
+            color: #777;
+            transition: all 0.4s;
+        }
+        #btn-white.active {
+            border-color: var(--cesco-navy);
+            background: var(--cesco-navy);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(0,54,102,0.2);
+        }
+        #btn-green.active {
+            border-color: #26342D;
+            background: #26342D;
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(38,52,45,0.2);
+        }
+        
+        .interior-display {
+            position: relative;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            height: 650px;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+        }
+        
+        .interior-wrap {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .interior-wrap.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .white-crop-img {
+            width: 100%;
+            margin-top: -65%; /* '맞춤 빌트인 가전처럼' 글씨부터 시작 */
+        }
+
+        /* 06 Point - Detail & Motion */
+        .detail-interaction {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 60px;
+            justify-content: center;
+            align-items: center; /* shifted from flex-start to center */
+            padding: 60px 0;
+        }
+        .temp-panel {
+            flex: 1;
+            min-width: 320px;
+            text-align: left;
+        }
+        .temp-item, .tray-item {
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .temp-item.active, .tray-item.active {
+            background: #fff;
+            border-color: var(--cesco-blue);
+            box-shadow: 0 10px 25px rgba(0,136,204,0.1);
+        }
+        .temp-item h3, .tray-item h3 {
+            margin: 0 0 5px 0;
+            font-size: 28px;
+            color: var(--cesco-navy);
+        }
+        .temp-item span, .tray-item span { color: #666; font-size: 16px; }
+        .temp-item.active h3, .tray-item.active h3 { color: var(--cesco-blue); }
+
+        .cup-display {
+            flex: 1.2;
+            min-width: 450px;
+            position: relative;
+            height: 550px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #ffffff 0%, #f0f2f5 100%);
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.03);
+        }
+        .cup-img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            bottom: 0;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .cup-img.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .water-stream {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 0;
+            background: rgba(0, 136, 204, 0.4);
+            z-index: 4;
+            border-radius: 2px;
+        }
+        .water-stream.flowing {
+            height: 350px;
+            transition: height 0.5s ease-in;
+        }
+        .water-fill {
+            position: absolute;
+            bottom: 150px;
+            width: 140px;
+            height: 0%;
+            background: rgba(0, 136, 204, 0.15);
+            z-index: 5;
+            transition: height 4s linear;
+            pointer-events: none;
+            border-radius: 0 0 15px 15px;
+        }
+
+        /* Tray Toggle */
+        .tray-section {
+            background: #fff;
+        }
+        .tray-controls {
+            margin: 80px 0 40px 0; /* changed top margin to 80px */
+        }
+        .t-btn {
+            padding: 14px 35px;
+            font-size: 20px;
+            margin: 0 5px;
+            border-radius: 40px;
+            background: #eee;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .t-btn.active {
+            background: var(--cesco-navy);
+            color: #fff;
+            border-color: var(--cesco-navy);
+        }
+        
+        /* LED Section */
+        .led-section {
+            background: #0a0a0a;
+            color: #fff;
+            padding: 120px 20px;
+        }
+        .led-vivid-text {
+            color: #4dc2ff;
+            text-shadow: 0 0 15px rgba(77,194,255,0.7);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .led-desc-text {
+            font-size: 20px; 
+            color: #ffffff; 
+            margin-bottom: 50px;
+            letter-spacing: -0.5px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 04 Point -->
+    <section id="point04" data-aos="fade-up" style="padding-bottom: 0;">
+        <div class="point-drop" style="margin-top: 50px;"><span>04<br>Point</span></div>
+        <h2>17cm 가로 사이즈로<br>넓어진 주방 공간</h2>
+        <p class="desc">컴팩트한 가로 폭과 깊이로 주방 공간을 더욱 효율적으로 넓게 사용할 수 있습니다.</p>
+        
+        <div class="compact-visual">
+            <img src="./img/Gemini_Generated_Image_kktrmnkktrmnkktr.png" style="width: 100%; border-radius: 20px;" alt="Cesco Purifier">
+        </div>
+        <h3 style="font-size: 28px; color: var(--cesco-navy); margin: 80px 0 50px 0;">좁은 틈도 걱정 없이 슬림하게 쏙!</h3>
+        <img src="./img/Frame 2.jpg" style="width: 100%; height: 400px; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 100px;">
+    </section>
+
+    <!-- 05 Point -->
+    <section id="point05" class="interior-selection" style="padding-top: 100px;">
+        <div class="point-drop" style="margin-top: 50px;"><span>05<br>Point</span></div>
+        <h2>세련된 2가지 컬러로 선택</h2>
+        
+        <img src="./img/color.png" style="width: 300px; margin: 0 auto 20px; display: block; border-radius: 20px;">
+
+        <p class="desc">어떠한 인테리어에도 빌트인 가전으로 FIT!<br>
+        2가지 중 선택한 컬러에 맞춘 인테리어 톤을 감상해 보세요.</p>
+
+        <div class="selector-tabs">
+            <button class="tab-btn active" id="btn-white" onmouseover="switchInterior('white')">Nature White</button>
+            <button class="tab-btn" id="btn-green" onmouseover="switchInterior('woody')">Forest Green</button>
+        </div>
+
+        <div class="interior-display">
+            <!-- White Interior Group -->
+            <div id="img-white" class="interior-wrap active">
+                <img src="./img/white.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block;">
+            </div>
+            <!-- Woody & Green Interior Group -->
+            <div id="img-woody" class="interior-wrap">
+                <img src="./img/forest.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- 06 Point -->
+    <section id="point06" style="border-bottom: none;">
+        <div class="point-drop"><span>06<br>Point</span></div>
+        <h2>3단계 맞춤 온수 조절</h2>
+        <p class="desc">세밀한 디테일로 상황에 맞는 온도를 즐겨보세요.</p>
+
+        <!-- 8. 물온도 이미지 -->
+        <img src="./img/물온도.jpg" style="width: 100%; margin: 0 auto 50px; display: block; border-radius: 20px;">
+
+        <div class="detail-interaction">
+            <div class="temp-panel" style="display: flex; gap: 20px;">
+                <!-- Thermometer Widget -->
+                <div style="width: 5px; background: #eee; border-radius: 5px; position: relative; margin: 15px 0;">
+                    <!-- Fill Indicator -->
+                    <div id="thermo-fill" style="width: 100%; height: 85%; position: absolute; bottom: 0; left: 0; background: linear-gradient(to top, #FF8900, #B83800); border-radius: 5px; transition: height 0.1s linear; z-index: 1;"></div>
+                    <!-- Oval Bulb -->
+                    <div style="width: 20px; height: 20px; background: #FF8900; border-radius: 50%; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); z-index: 2;"></div>
+                </div>
+                
+                <div style="flex: 1;">
+                    <div class="temp-item active" onmouseover="switchDrink('coffee', 85)">
+                        <h3>85°C</h3>
+                        <span>화상 걱정 없이 준비하는 고온수 온도</span>
+                    </div>
+                    <div class="temp-item" onmouseover="switchDrink('tea', 50)">
+                        <h3>70°C</h3>
+                        <span>차, 코코아 등 따듯한 음료에 적합한 온도</span>
+                    </div>
+                    <div class="temp-item" onmouseover="switchDrink('milk', 15)">
+                        <h3>40°C</h3>
+                        <span>분유 제조에 딱 좋은 온도</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cup-display">
+                <img src="./coffee_mug_1780420144488.png" class="cup-img active" id="cup-coffee">
+                <img src="./tea_cup_1780420163484.png" class="cup-img" id="cup-tea">
+                <img src="./baby_bottle_1780420180724.png" class="cup-img" id="cup-milk">
+            </div>
+        </div>
+    </section>
+
+    <!-- Hidden Tray -->
+    <section class="tray-section">
+        <div style="font-size: 14px; font-weight: bold; color: #0162D6; text-align: center;">+PLUS CHECK</div>
+        <div style="width: 960px; max-width: 100%; height: 1px; background-color: #0162D6; margin: 3px auto 50px;"></div>
+        
+        <h2>디테일의 완성</h2>
+        <p class="desc">필요한 용도를 클릭해 보세요!</p>
+        
+        <!-- Inserted instruction top image (360px height) -->
+        <img id="tray-top-img" src="./img/트레이2.png" style="width: 100%; height: 360px; object-fit: cover; object-position: center; border-radius: 20px; margin: 0 auto 50px; display: block;">
+
+        <div class="detail-interaction tray-interaction">
+            <!-- Left Side: IN/OUT Buttons styled as tray-item -->
+            <div class="temp-panel">
+                <div class="tray-item active" id="t-item-in" onmouseover="toggleTray('in')">
+                    <h3>IN</h3>
+                    <span>대형 식기 사용 시에는 넣어 공간을 효율적으로!</span>
+                </div>
+                <div class="tray-item" id="t-item-out" onmouseover="toggleTray('out')">
+                    <h3>OUT</h3>
+                    <span>작은 컵 사용 시에는 주위에 물이 튀지 않도록!</span>
+                </div>
+            </div>
+
+            <!-- Right Side: Tray Images -->
+            <div class="cup-display" style="background: none; box-shadow: none;">
+                <!-- IN View -->
+                <img src="./스크린샷 2026-06-03 오전 3.18.13.png" id="tray-in-view" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: block;">
+                <!-- OUT View -->
+                <img src="./스크린샷 2026-06-03 오전 3.18.23.png" id="tray-out-view" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: none;">
+            </div>
+        </div>
+    </section>
+
+    <!-- LED Lighting Section -->
+    <section class="led-section">
+        <h2 class="led-vivid-text">사용 안할땐 OFF / 어두울 땐 ON</h2>
+        <p class="led-desc-text">조작 버튼 및 출수 버튼을 누를 시 LED 라이팅이 켜지고, 사용하지 않을 시 꺼집니다.</p>
+        
+        <!-- LED Light Image full width and hover -->
+        <div style="max-width: 800px; width: 100%; height: 450px; overflow: hidden; margin: 0 auto; border-radius: 20px; position: relative;"
+             onmouseover="this.querySelector('.led-img-off').style.opacity = '0'; this.querySelector('.led-img-on').style.opacity = '1';" 
+             onmouseout="this.querySelector('.led-img-off').style.opacity = '1'; this.querySelector('.led-img-on').style.opacity = '0';">
+            <!-- Off State Image -->
+            <img class="led-img-off" src="./img/라이팅OFF.png" style="width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 20px; transition: opacity 0.5s ease; position: absolute; left: 0; top: 0;">
+            <!-- On State Image -->
+            <img class="led-img-on" src="./img/라이팅.png" style="width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 20px; opacity: 0; transition: opacity 0.5s ease; position: absolute; left: 0; top: 0;">
+        </div>
+    </section>
+</div>
+
+<script>
+    // 05 Interior Switch
+    function switchInterior(type) {
+        document.querySelectorAll('#point05 .tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.interior-wrap').forEach(wrap => wrap.classList.remove('active'));
+        
+        const btnIdx = (type === 'white' ? 1 : 2);
+        document.querySelector(`#point05 .tab-btn:nth-child(${btnIdx})`).classList.add('active');
+        document.getElementById('img-' + type).classList.add('active');
+    }
+
+    // 06 Drink Switch
+    function switchDrink(type, limit) {
+        document.querySelectorAll('.temp-item').forEach(item => item.classList.remove('active'));
+        document.querySelectorAll('.cup-img').forEach(img => img.classList.remove('active'));
+        
+        event.currentTarget.classList.add('active');
+        document.getElementById('cup-' + type).classList.add('active');
+        
+        if (document.getElementById('thermo-fill') && typeof limit !== 'undefined') {
+            document.getElementById('thermo-fill').style.height = limit + '%';
+        }
+    }
+
+    // Tray Toggle (Show/Hide divs)
+    function toggleTray(state) {
+        document.querySelectorAll('.tray-item').forEach(b => b.classList.remove('active'));
+        const viewIn = document.getElementById('tray-in-view');
+        const viewOut = document.getElementById('tray-out-view');
+        const topImg = document.getElementById('tray-top-img');
+        
+        if (state === 'in') {
+            document.getElementById('t-item-in').classList.add('active');
+            viewIn.style.display = 'block';
+            viewOut.style.display = 'none';
+            topImg.src = './img/트레이2.png';
+        } else {
+            document.getElementById('t-item-out').classList.add('active');
+            viewIn.style.display = 'none';
+            viewOut.style.display = 'block';
+            topImg.src = './img/트레이.png';
+        }
+    }
+</script>
+
+</body>
+</html>
